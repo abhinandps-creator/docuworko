@@ -7,9 +7,9 @@ This checklist records repository-controlled safeguards. It is not a promise of 
 - The publisher declaration is present in root `ads.txt`: `google.com, pub-0162609664782344, DIRECT, f08c47fec0942fa0`.
 - The privacy policy includes a disclosure that Google and advertising partners may use cookies, web beacons, IP addresses and other identifiers, with links to Google's partner-site data explanation and Ads Settings.
 - The privacy policy is published at the canonical `/privacy-policy/` URL.
-- AdSense code is injected on substantive informational/editorial pages, including the guides directory.
-- AdSense code is excluded from the interactive homepage/workspace, PDF-chat screen, privacy, contact, terms, 404 and redirect-only pages to reduce accidental interaction and non-content inventory risk.
-- The build checks these exclusions, confirms the guide page carries the site verification code, checks the publisher declaration and confirms the advertising disclosure exists.
+- The single AdSense loader and publisher-verification meta tag are present in the document head on the homepage, tool pages, PDF-chat page, About, Contact, Privacy, Terms, and all guide pages. The 404 response remains excluded.
+- The unrelated `/zeroupload/` subtree is a separate product/domain and is not tagged with DocuWorko's publisher code.
+- The build checks the publisher declaration and confirms the advertising disclosure exists. Verify the deployed HTML for the homepage and representative tool, guide, and policy routes after publishing.
 - No ad units are placed beside tool controls, upload/select/download actions, navigation, or private document workflows by this build.
 
 ## Owner actions required in Google AdSense
