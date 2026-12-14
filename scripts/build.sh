@@ -203,8 +203,8 @@ function walk(dir) {
       const adsTag = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0162609664782344" crossorigin="anonymous"></script>';
       // Normalize rather than append: one current publisher meta tag and one
       // async AdSense loader in the head of each public page, never duplicates.
-      html = html.replace(/<script\\b(?=[^>]*adsbygoogle[.]js)[^>]*>[\\s\\S]*?<\\/script>/gi, '');
-      html = html.replace(/<meta\\b(?=[^>]*name=["']google-adsense-account["'])[^>]*>/gi, '');
+      html = html.replace(/<script\b(?=[^>]*adsbygoogle[.]js)[^>]*>[\s\\S]*?<\/script>/gi, '');
+      html = html.replace(/<meta\b(?=[^>]*name=["']google-adsense-account["'])[^>]*>/gi, '');
       if (!noAds.has(relative)) {
         const headClose = html.toLowerCase().lastIndexOf('</head>');
         if (headClose < 0) throw new Error('Cannot add AdSense code; missing head close in ' + relative);
@@ -304,9 +304,9 @@ function walk(dir) {
     else if (entry.isFile() && file.endsWith('.html')) {
       const relative = path.relative('.', file).split(path.sep).join('/');
       const html = fs.readFileSync(file, 'utf8');
-      const head = html.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] || '';
-      const scripts = (html.match(/<script\\b(?=[^>]*adsbygoogle[.]js)[^>]*>[\\s\\S]*?<\\/script>/gi) || []).length;
-      const metas = (html.match(/<meta\\b(?=[^>]*name=["']google-adsense-account["'])[^>]*>/gi) || []).length;
+      const head = html.match(/<head\b[^>]*>([\s\\S]*?)<\/head>/i)?.[1] || '';
+      const scripts = (html.match(/<script\b(?=[^>]*adsbygoogle[.]js)[^>]*>[\s\\S]*?<\/script>/gi) || []).length;
+      const metas = (html.match(/<meta\b(?=[^>]*name=["']google-adsense-account["'])[^>]*>/gi) || []).length;
       if (excluded.has(relative)) {
         if (scripts || metas) errors.push(relative + ': verification tag must be absent on this non-content route');
       } else if (scripts !== 1 || metas !== 1 || !head.includes('adsbygoogle.js') || !head.includes('google-adsense-account')) {
