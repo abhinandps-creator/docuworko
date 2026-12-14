@@ -194,11 +194,8 @@ function walk(dir) {
       // Enable AdSense Auto ads on content pages only. Keep legal, contact,
       // error and redirect-only pages free of ad code.
       const relative = path.relative('.', file).split(path.sep).join('/');
-      // Keep ads off app/workspace screens and utility interfaces where ads
-      // could distract from file actions or appear beside private document work.
-      // AdSense remains installed on substantive informational/editorial pages.
+      // Exclude only non-indexable error and redirect-only endpoints.
       const noAds = new Set(['404.html', 'edit-pdf-online-redirect.html']);
-      const adsScript = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
       const adsMeta = '<meta name="google-adsense-account" content="ca-pub-0162609664782344">';
       const adsTag = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0162609664782344" crossorigin="anonymous"></script>';
       // Normalize rather than append: one current publisher meta tag and one
