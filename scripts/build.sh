@@ -65,6 +65,7 @@ for archive in "${archives[@]}"; do
 done
 
 # Restore hand-maintained guides after the legacy ZIP package is extracted.
+# Their canonical URLs are also recorded in site-pages.txt and sitemap.xml.
 # Keep source files under scripts/ (excluded from the deployed static asset tree).
 if [[ -d "scripts/source-guides" ]]; then
   mkdir -p guides
