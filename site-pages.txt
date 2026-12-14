@@ -35,3 +35,7 @@ https://docuworko.online/pdf-chat/
 https://docuworko.online/contact/
 https://docuworko.online/terms/
 https://docuworko.online/privacy-policy/
+https://docuworko.online/guides/pdf-flattening-vs-encryption/
+https://docuworko.online/guides/compress-pdf-without-blurring-text/
+https://docuworko.online/guides/safe-pdf-redaction-checklist/
+https://docuworko.online/guides/prepare-print-ready-pdf/
