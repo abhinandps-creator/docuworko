@@ -64,6 +64,13 @@ for archive in "${archives[@]}"; do
   unzip -oq "$archive" -d "$destination"
 done
 
+# Restore hand-maintained guides after the legacy ZIP package is extracted.
+# Keep source files under scripts/ (excluded from the deployed static asset tree).
+if [[ -d "scripts/source-guides" ]]; then
+  mkdir -p guides
+  cp -R scripts/source-guides/. guides/
+fi
+
 # Publish tool routes as direct entries to their working in-browser panels.
 cp "edit-pdf-online-redirect.html" "edit-pdf-online/index.html"
 
@@ -163,7 +170,7 @@ NODE
 node scripts/seo-metadata.mjs redact-pdf/index.html templates/redact-pdf-seo.json
 node scripts/enhance-redact-page.mjs
 
-# Advertising scripts are intentionally not injected during builds.
+# AdSense verification is normalized site-wide after all source archives are extracted.
 
 
 
@@ -190,21 +197,18 @@ function walk(dir) {
       // Keep ads off app/workspace screens and utility interfaces where ads
       // could distract from file actions or appear beside private document work.
       // AdSense remains installed on substantive informational/editorial pages.
-      const noAds = new Set([
-        'index.html', '404.html', 'privacy/index.html', 'privacy-policy/index.html',
-        'contact/index.html', 'terms/index.html', 'pdf-chat/index.html',
-        'edit-pdf-online-redirect.html'
-      ]);
+      const noAds = new Set(['404.html', 'edit-pdf-online-redirect.html']);
       const adsScript = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
-      if (noAds.has(relative)) {
-        // Source ZIPs and root HTML may already contain the AdSense verification
-        // tag. Remove it from app, private-workflow, legal and utility routes.
-        html = html.replace(new RegExp('<script[^>]*adsbygoogle[.]js[^>]*>[^<]*</script>', 'gi'), '');
-      } else if (!html.includes(adsScript)) {
-        const tag = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0162609664782344" crossorigin="anonymous"></script>';
+      const adsMeta = '<meta name="google-adsense-account" content="ca-pub-0162609664782344">';
+      const adsTag = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0162609664782344" crossorigin="anonymous"></script>';
+      // Normalize rather than append: one current publisher meta tag and one
+      // async AdSense loader in the head of each public page, never duplicates.
+      html = html.replace(/<script\\b(?=[^>]*adsbygoogle[.]js)[^>]*>[\\s\\S]*?<\\/script>/gi, '');
+      html = html.replace(/<meta\\b(?=[^>]*name=["']google-adsense-account["'])[^>]*>/gi, '');
+      if (!noAds.has(relative)) {
         const headClose = html.toLowerCase().lastIndexOf('</head>');
         if (headClose < 0) throw new Error('Cannot add AdSense code; missing head close in ' + relative);
-        html = html.slice(0, headClose) + tag + String.fromCharCode(10) + html.slice(headClose);
+        html = html.slice(0, headClose) + adsMeta + String.fromCharCode(10) + adsTag + String.fromCharCode(10) + html.slice(headClose);
       }
       fs.writeFileSync(file, html);
     }
@@ -285,14 +289,40 @@ if ! grep -qx 'google.com, pub-0162609664782344, DIRECT, f08c47fec0942fa0' ads.t
   exit 1
 fi
 
-# Keep the AdSense review tag on useful content pages, but off the interactive
-# app shell, document-chat screen, legal pages and redirect/error endpoints.
-for page in index.html pdf-chat/index.html privacy/index.html privacy-policy/index.html contact/index.html terms/index.html 404.html; do
-  if grep -q 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js' "$page"; then
-    echo "ERROR: AdSense code must not be injected into non-content/app/legal page: $page"
-    exit 1
-  fi
-done
+# Every indexable public page must carry exactly one AdSense meta tag and loader in <head>.
+node <<'NODE'
+const fs = require('fs');
+const path = require('path');
+const skip = new Set(['.git', 'node_modules', 'zeroupload']);
+const excluded = new Set(['404.html', 'edit-pdf-online-redirect.html']);
+const errors = [];
+function walk(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (skip.has(entry.name)) continue;
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(file);
+    else if (entry.isFile() && file.endsWith('.html')) {
+      const relative = path.relative('.', file).split(path.sep).join('/');
+      const html = fs.readFileSync(file, 'utf8');
+      const head = html.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] || '';
+      const scripts = (html.match(/<script\\b(?=[^>]*adsbygoogle[.]js)[^>]*>[\\s\\S]*?<\\/script>/gi) || []).length;
+      const metas = (html.match(/<meta\\b(?=[^>]*name=["']google-adsense-account["'])[^>]*>/gi) || []).length;
+      if (excluded.has(relative)) {
+        if (scripts || metas) errors.push(relative + ': verification tag must be absent on this non-content route');
+      } else if (scripts !== 1 || metas !== 1 || !head.includes('adsbygoogle.js') || !head.includes('google-adsense-account')) {
+        errors.push(relative + ': expected exactly one AdSense loader and publisher meta tag inside <head>');
+      }
+    }
+  }
+}
+walk('.');
+if (errors.length) {
+  console.error('AdSense head verification check failed:');
+  for (const error of errors) console.error(' - ' + error);
+  process.exit(1);
+}
+console.log('AdSense verification check passed: one loader and one publisher meta tag in every indexable public page head.');
+NODE
 
 if ! grep -q 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js' guides/index.html; then
   echo "ERROR: AdSense verification code is missing from the substantive guides page."
