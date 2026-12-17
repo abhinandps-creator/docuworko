@@ -4,8 +4,6 @@
  * Run manually after a successful production deployment:
  *   node scripts/ping-indexnow.mjs
  */
-import { readFile } from "node:fs/promises";
-
 const origin = (process.env.SITE_ORIGIN || "https://docuworko.online").replace(/\/$/, "");
 const key = process.env.INDEXNOW_KEY || "d4b8e2f7a91c4d6e8f3b5a0c7d2e9f61";
 const keyLocation = process.env.INDEXNOW_KEY_LOCATION || `${origin}/${key}.txt`;
