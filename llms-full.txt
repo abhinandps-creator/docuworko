@@ -72,3 +72,10 @@ The privacy policy is published at https://docuworko.online/privacy-policy/. Con
 ## Maintainer
 
 DocuWorko is developed by Abhinand PS. Corrections and support requests: helloabhinandpsblog@gmail.com.
+
+## IndexNow discovery
+
+- Sitemap: https://docuworko.online/sitemap.xml
+- Verification key file: https://docuworko.online/d4b8e2f7a91c4d6e8f3b5a0c7d2e9f61.txt
+- Manual submission after production deployment: `node scripts/ping-indexnow.mjs` from the repository root.
+- The script submits canonical URLs read from the live sitemap to the IndexNow endpoint. An accepted submission is not a guarantee of crawl or index inclusion.
