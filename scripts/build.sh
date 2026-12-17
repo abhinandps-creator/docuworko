@@ -274,7 +274,7 @@ if [[ ! -s "assets/docuworko-tools.js" || ! -s "assets/docuworko-tools.css" || !
   exit 1
 fi
 
-required_root_files=(edit-pdf-online-redirect.html index.html 404.html favicon.svg og-image.png robots.txt sitemap.xml llms.txt site.webmanifest sw.js _headers .assetsignore ads.txt)
+required_root_files=(edit-pdf-online-redirect.html index.html 404.html favicon.svg og-image.png robots.txt sitemap.xml llms.txt site.webmanifest sw.js _headers .assetsignore ads.txt d4b8e2f7a91c4d6e8f3b5a0c7d2e9f61.txt)
 for file in "${required_root_files[@]}"; do
   if [[ ! -s "$file" ]]; then
     echo "ERROR: Missing required root website file: $file"
