@@ -50,3 +50,13 @@ Some conversion features are approximate. PDF-to-Word extracts selectable text a
 ## Privacy note
 
 Selected documents are processed in the visitor's browser and are not sent to a DocuWorko document-processing server. Some libraries and OCR language data load from public CDNs, whose providers receive ordinary network metadata. Offline operation is not guaranteed.
+
+## Submit sitemap URLs to IndexNow
+
+After a successful production deployment, submit the canonical URLs in the live sitemap:
+
+```bash
+node scripts/ping-indexnow.mjs
+```
+
+The repository includes the public IndexNow verification file at `/d4b8e2f7a91c4d6e8f3b5a0c7d2e9f61.txt`. The script reads `https://docuworko.online/sitemap.xml` and submits only URLs on the configured site origin. Optional environment overrides are `SITE_ORIGIN`, `INDEXNOW_KEY`, and `INDEXNOW_KEY_LOCATION`. A successful HTTP response means the submission request was accepted; it does not guarantee crawling or indexing.
