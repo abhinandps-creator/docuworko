@@ -94,7 +94,7 @@ sed -i 's|href="/?tool=more#more">Open this tool</a>|href="/?tool=more#ocr">Open
 node <<'NODE'
 const fs = require('fs');
 const path = require('path');
-const skip = new Set(['.git', 'node_modules']);
+const skip = new Set(['.git', 'node_modules', 'zeroupload']);
 const id = 'GTM-TJKZM8RZ';
 const script = `<!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
