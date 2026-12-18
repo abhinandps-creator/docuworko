@@ -9,11 +9,11 @@ PROJECT TYPE
 - PDF operations are performed in the visitor's browser; no document-processing backend is required.
 
 GITHUB-INTEGRATED CLOUDFLARE WORKERS BUILDS
-1. Use the existing GitHub repository: https://github.com/abhinandps-creator/app
+1. Use the existing GitHub repository: https://github.com/abhinandps-creator/docuworko
 2. Select the abhinandps-creator/app repository and the main production branch for the docuworko Worker.
 3. Set Framework preset to: None.
-4. Set Build command to blank (or leave it unset).
-5. Set Deploy command to: bash scripts/build.sh && npx wrangler deploy
+4. Set Build command to: bash scripts/build.sh.
+5. Set Deploy command to: npx wrangler deploy.
 6. Set the static assets output directory to: .
 7. Keep wrangler.toml in the repository root. Do not create a second competing Wrangler configuration in the dashboard.
 8. Save settings and trigger a new deployment. The build must extract and validate every ZIP before Wrangler deploys the root asset directory.
@@ -21,7 +21,7 @@ GITHUB-INTEGRATED CLOUDFLARE WORKERS BUILDS
 10. Test the Worker preview URL, then confirm docuworko.online is attached to the Worker under Custom Domains.
 
 IMPORTANT
-The build log must show "Checking [archive].zip" and "Extracting [archive].zip -> [folder]/" for the release archives, followed by "DocuWorko build check passed" before Wrangler starts. If it goes straight to "Executing user deploy command: npx wrangler deploy", the configured deploy command is still the old one. Do not use npx wrangler deploy by itself because the page ZIP packages would not be extracted. Wrangler reads the static asset directory and URL routing behavior from wrangler.toml; the config uses html_handling = "auto-trailing-slash" so folder index pages work at their canonical slash URLs, and not_found_handling = "404-page" for missing routes.
+The build log must show "Checking [archive].zip" and "Extracting [archive].zip -> [folder]/" for the release archives, followed by "DocuWorko build check passed" before Wrangler starts. If the build command is skipped, the page ZIP packages will not be extracted. Keep the build and deploy commands in their separate fields as listed above. Wrangler reads the static asset directory and URL routing behavior from wrangler.toml; the config uses html_handling = "auto-trailing-slash" so folder index pages work at their canonical slash URLs, and not_found_handling = "404-page" for missing routes.
 
 REDIRECTS
 There is intentionally no _redirects file in this repository. Cloudflare Workers Static Assets validates that file and rejects absolute cross-domain destinations. Configure any legacy-domain redirect in Cloudflare dashboard > Rules > Redirect Rules instead.
