@@ -30,11 +30,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A index.html 404.html edit-pdf-online-redirect.html about contact privacy privacy-policy terms guides assets \
-            edit-pdf-online redact-pdf sign-pdf fill-pdf-form merge-pdf \
-            split-pdf delete-pdf-pages compress-pdf pdf-to-jpg jpg-to-pdf \
-            protect-pdf unlock-pdf ocr-pdf pdf-organizer word-to-pdf \
-            pdf-to-word pdf-to-excel pdf-to-powerpoint compare-pdfs pdf-chat
+          git add -A
           if git diff --cached --quiet; then
             echo "Extracted page folders are already up to date."
           else
