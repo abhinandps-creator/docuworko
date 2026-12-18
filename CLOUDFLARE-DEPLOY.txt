@@ -10,7 +10,7 @@ PROJECT TYPE
 
 GITHUB-INTEGRATED CLOUDFLARE WORKERS BUILDS
 1. Use the existing GitHub repository: https://github.com/abhinandps-creator/docuworko
-2. Select the abhinandps-creator/app repository and the main production branch for the docuworko Worker.
+2. Select the abhinandps-creator/docuworko repository and the main production branch for the docuworko Worker.
 3. Set Framework preset to: None.
 4. Set Build command to: bash scripts/build.sh.
 5. Set Deploy command to: npx wrangler deploy.
