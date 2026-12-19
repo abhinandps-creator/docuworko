@@ -553,6 +553,63 @@ h1,h2,h3,.brand,.directory-heading h2{font-family:"Plus Jakarta Sans",Inter,sans
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
+<style id="adsense-empty-slot-collapse">
+
+/* Collapse empty or unfilled AdSense placements; preserve the AdSense markup and loader. */
+.ad-slot:empty,
+.dw-ad-slot:empty,
+.ad-container:empty,
+.ads-container:empty,
+.advertisement-slot:empty,
+[data-ad-wrapper]:empty,
+.ad-slot:not(:has(ins.adsbygoogle[data-ad-status="filled"])),
+.dw-ad-slot:not(:has(ins.adsbygoogle[data-ad-status="filled"])),
+.ad-container:not(:has(ins.adsbygoogle[data-ad-status="filled"])),
+.ads-container:not(:has(ins.adsbygoogle[data-ad-status="filled"])),
+.advertisement-slot:not(:has(ins.adsbygoogle[data-ad-status="filled"])),
+[data-ad-wrapper]:not(:has(ins.adsbygoogle[data-ad-status="filled"])) {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+ins.adsbygoogle:not([data-ad-status="filled"]) {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+}
+.ad-slot,
+.dw-ad-slot,
+.ad-container,
+.ads-container,
+.advertisement-slot,
+[data-ad-wrapper] {
+  background: transparent !important;
+  border: 0 !important;
+}
+.ad-slot:has(ins.adsbygoogle[data-ad-status="filled"])::before,
+.dw-ad-slot:has(ins.adsbygoogle[data-ad-status="filled"])::before,
+.ad-container:has(ins.adsbygoogle[data-ad-status="filled"])::before,
+.ads-container:has(ins.adsbygoogle[data-ad-status="filled"])::before,
+.advertisement-slot:has(ins.adsbygoogle[data-ad-status="filled"])::before,
+[data-ad-wrapper]:has(ins.adsbygoogle[data-ad-status="filled"])::before {
+  content: "ADVERTISEMENT";
+  display: block;
+  flex: 0 0 100%;
+  width: 100%;
+  margin: 0 0 6px;
+  color: #89939e;
+  font: 600 9px/1.4 system-ui, sans-serif;
+  letter-spacing: .12em;
+  text-align: center;
+}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
