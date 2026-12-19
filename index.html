@@ -1013,3 +1013,25 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 
 
 </body></html>
+
+
+/* Generic direct-parent coverage for AdSense slots without a site-specific wrapper class. */
+:where(div,section,aside):has(> ins.adsbygoogle:not([data-ad-status="filled"])) {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+:where(div,section,aside):has(> ins.adsbygoogle[data-ad-status="filled"])::before {
+  content: "ADVERTISEMENT";
+  display: block;
+  width: 100%;
+  margin: 0 0 6px;
+  color: #89939e;
+  font: 600 9px/1.4 system-ui, sans-serif;
+  letter-spacing: .12em;
+  text-align: center;
+}
