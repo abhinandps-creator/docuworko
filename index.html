@@ -1035,3 +1035,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   letter-spacing: .12em;
   text-align: center;
 }
+
+/* Remove reserved dimensions from ad wrappers; filled slots size themselves from the ad element. */
+.ad-slot,.dw-ad-slot,.ad-container,.ads-container,.advertisement-slot,[data-ad-wrapper]{min-height:0!important;padding:0!important;background:transparent!important;border:0!important}
