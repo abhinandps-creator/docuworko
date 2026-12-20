@@ -372,9 +372,9 @@ function walk(dir) {
     if (entry.isDirectory()) walk(file);
     else if (entry.isFile() && file.endsWith('.html')) {
       const oldHtml = fs.readFileSync(file, 'utf8');
-      const withConsent = /cookie-consent\\.js/i.test(oldHtml)
+      const withConsent = /cookie-consent\.js/i.test(oldHtml)
         ? oldHtml
-        : oldHtml.replace(/<\\/body\\s*>/i, '<script src="/cookie-consent.js" defer></script>\\n</body>');
+        : oldHtml.replace(/<\/body\s*>/i, '<script src="/cookie-consent.js" defer></script>\n</body>');
       const newHtml = cleanTextNodes(withConsent);
       if (newHtml !== oldHtml) {
         fs.writeFileSync(file, newHtml);
