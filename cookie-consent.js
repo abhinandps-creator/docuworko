@@ -24,4 +24,19 @@ const a=document.createElement('a');a.href='#cookie-settings';a.textContent='Coo
 const footer=document.querySelector('footer');if(footer){const h=document.createElement('div');h.style.cssText='padding:10px 16px;text-align:center;font-size:12px;opacity:.85';h.append(a);footer.append(h)}
 if(!read()?.decided)show(false);else manage.hidden=false;
 window.SiteCookieConsent={getPreferences:read,openSettings:()=>show(true),hasConsent:c=>c==='essential'||!!read()?.[c],loadOptional:(c,fn)=>{if(!window.SiteCookieConsent.hasConsent(c))return false;fn();return true}};
+
+  const ADSTERRA_SRC = "https://abscloud.org/1/866d604b517fb1d42e40bf22b0a1fc2c";
+  const loadAdvertising = () => {
+    if (!read()?.marketing || document.querySelector('script[data-adsterra-consent]')) return;
+    const script = document.createElement('script');
+    script.setAttribute('data-cfasync', 'false');
+    script.setAttribute('data-adsterra-consent', 'true');
+    script.src = ADSTERRA_SRC;
+    document.head.appendChild(script);
+  };
+  window.addEventListener('cookieconsent:updated', (event) => {
+    if (event.detail?.marketing) loadAdvertising();
+    else if (document.querySelector('script[data-adsterra-consent]')) window.location.reload();
+  });
+  if (read()?.marketing) loadAdvertising();
 })();
