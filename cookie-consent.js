@@ -27,16 +27,16 @@ window.SiteCookieConsent={getPreferences:read,openSettings:()=>show(true),hasCon
 
   const ADSTERRA_SRC = "https://abscloud.org/1/866d604b517fb1d42e40bf22b0a1fc2c";
   const loadAdvertising = () => {
-    if (!read()?.marketing || document.querySelector('script[data-adsterra-consent]')) return;
+    if (!read()?.marketing || document.querySelector('script[data-consented-popunder]')) return;
     const script = document.createElement('script');
     script.setAttribute('data-cfasync', 'false');
-    script.setAttribute('data-adsterra-consent', 'true');
+    script.setAttribute('data-consented-popunder', 'true');
     script.src = ADSTERRA_SRC;
     document.head.appendChild(script);
   };
   window.addEventListener('cookieconsent:updated', (event) => {
     if (event.detail?.marketing) loadAdvertising();
-    else if (document.querySelector('script[data-adsterra-consent]')) window.location.reload();
+    else if (document.querySelector('script[data-consented-popunder]')) window.location.reload();
   });
   if (read()?.marketing) loadAdvertising();
 })();
