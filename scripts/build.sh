@@ -231,8 +231,9 @@ if (fs.existsSync(privacyPath)) {
 }
 NODE
 
-if grep -R -n -E 'bauval[.]org|adsterra|1782a0478c8ece5943aea34e60b96092|410541886c8bec23ba5195c8d1d5c99c|84cc6ab4e5a44ddd105fad0e05bba8ff' --include='*.html' --include='*.js' --include='*.css' .; then
-  echo "ERROR: An Adsterra script or identifier remains in published site assets."
+if ! grep -q 'read()?.marketing' cookie-consent.js; then echo 'ERROR: Adsterra loader must be gated by marketing consent.'; exit 1; fi
+if grep -R -n -E 'bauval[.]org|adsterra|1782a0478c8ece5943aea34e60b96092|410541886c8bec23ba5195c8d1d5c99c|84cc6ab4e5a44ddd105fad0e05bba8ff' --include='*.html' --include='*.js' --include='*.css' --exclude='cookie-consent.js' .; then
+  echo "ERROR: A direct Adsterra script or identifier remains outside the consent manager."
   exit 1
 fi
 
