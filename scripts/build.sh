@@ -171,10 +171,6 @@ NODE
 node scripts/seo-metadata.mjs redact-pdf/index.html templates/redact-pdf-seo.json
 node scripts/enhance-redact-page.mjs
 
-# AdSense verification is normalized site-wide after all source archives are extracted.
-
-
-
 # Hard-remove legacy Adsterra injections from every published HTML page after
 # archive extraction, so stale ZIP packages cannot reintroduce ad scripts.
 node <<'NODE'
@@ -192,43 +188,13 @@ function walk(dir) {
         .replace(/<script\b(?=[^>]*(?:bauval\.org|adsterra|1782a0478c8ece5943aea34e60b96092|410541886c8bec23ba5195c8d1d5c99c|84cc6ab4e5a44ddd105fad0e05bba8ff))[^>]*>[\s\S]*?<\/script>/gi, '')
         .replace(/<!--\s*Adsterra Social Bar\s*-->/gi, '')
         .replace(/<div\b[^>]*id=["']container-84cc6ab4e5a44ddd105fad0e05bba8ff["'][^>]*>[\s\S]*?<\/div>/gi, '');
-      // Enable AdSense Auto ads on content pages only. Keep legal, contact,
-      // error and redirect-only pages free of ad code.
-      const relative = path.relative('.', file).split(path.sep).join('/');
-      // Exclude only non-indexable error and redirect-only endpoints.
-      const noAds = new Set(['404.html', 'edit-pdf-online-redirect.html']);
-      const adsMeta = '<meta name="google-adsense-account" content="ca-pub-0162609664782344">';
-      const adsTag = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0162609664782344" crossorigin="anonymous"></script>';
-      // Normalize rather than append: one current publisher meta tag and one
-      // async AdSense loader in the head of each public page, never duplicates.
-      html = html.replace(/<script\b(?=[^>]*adsbygoogle[.]js)[^>]*>[\s\S]*?<\/script>/gi, '');
-      html = html.replace(/<meta\b(?=[^>]*name=["']google-adsense-account["'])[^>]*>/gi, '');
-      if (!noAds.has(relative)) {
-        const headClose = html.toLowerCase().lastIndexOf('</head>');
-        if (headClose < 0) throw new Error('Cannot add AdSense code; missing head close in ' + relative);
-        html = html.slice(0, headClose) + adsMeta + String.fromCharCode(10) + adsTag + String.fromCharCode(10) + html.slice(headClose);
-      }
       fs.writeFileSync(file, html);
     }
   }
 }
 walk('.');
 
-// The privacy ZIP is the source of truth during extraction. Add the Google
-// advertising disclosure after extraction so the published page cannot drift.
-const privacyPath = path.join('privacy', 'index.html');
-if (fs.existsSync(privacyPath)) {
-  let privacy = fs.readFileSync(privacyPath, 'utf8');
-  const marker = 'id="google-advertising-disclosure"';
-  if (!privacy.includes(marker)) {
-    const disclosure = '<p><strong>Google Tag Manager:</strong> DocuWorko loads a Google Tag Manager container across its public pages. Tag Manager can load measurement, analytics or advertising tags configured in the publisher-controlled container. The repository shows the container loader but cannot establish which tags are currently published in the live Tag Manager account or which cookies they set. The site owner must audit that live container, keep this disclosure accurate, and configure consent controls before any non-essential tags run where consent is required. Do not assume that this privacy policy or the Tag Manager loader itself collects consent.</p><h2 id="google-advertising-disclosure">7. Advertising, cookies and Google services</h2><p>DocuWorko includes Google AdSense code for publisher site verification and may display advertisements if the site is approved and advertising is enabled. When Google ads are served, Google and its advertising partners may use cookies, web beacons, IP addresses and other identifiers to collect or receive information from this website and other websites or apps. They may use this information to provide, measure and personalize advertising, subject to your choices and applicable law. Third parties, including Google, may place and read cookies in your browser or use web beacons and IP addresses as a result of ad serving.</p><p>Learn <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">how Google uses data when you use partner sites or apps</a>. You can review or change Google ad personalization settings at <a href="https://adssettings.google.com/" rel="noopener noreferrer">Google Ads Settings</a>. Your browser also provides controls to block or delete cookies; blocking cookies may affect some website features and advertising.</p><p>Where required, advertising consent choices for visitors in the European Economic Area, the United Kingdom and Switzerland must be collected through a Google-certified consent management platform before relevant ads are served. The advertising providers may process information under their own privacy policies.</p>';
-    if (!privacy.includes('</section></main>')) {
-      throw new Error('Could not locate the privacy policy insertion point.');
-    }
-    privacy = privacy.replace('</section></main>', disclosure + '</section></main>');
-    fs.writeFileSync(privacyPath, privacy);
-  }
-}
+// Advertising disclosure is maintained in the privacy source and reviewed separately.
 NODE
 
 if ! grep -q 'read()?.marketing' cookie-consent.js; then echo 'ERROR: Adsterra loader must be gated by marketing consent.'; exit 1; fi
@@ -283,50 +249,6 @@ for file in "${required_root_files[@]}"; do
   fi
 done
 
-if ! grep -qx 'google.com, pub-0162609664782344, DIRECT, f08c47fec0942fa0' ads.txt; then
-  echo "ERROR: ads.txt is missing the verified Google AdSense publisher declaration."
-  exit 1
-fi
-
-# Every indexable public page must carry exactly one AdSense meta tag and loader in <head>.
-node <<'NODE'
-const fs = require('fs');
-const path = require('path');
-const skip = new Set(['.git', 'node_modules', 'zeroupload']);
-const excluded = new Set(['404.html', 'edit-pdf-online-redirect.html']);
-const errors = [];
-function walk(dir) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (skip.has(entry.name)) continue;
-    const file = path.join(dir, entry.name);
-    if (entry.isDirectory()) walk(file);
-    else if (entry.isFile() && file.endsWith('.html')) {
-      const relative = path.relative('.', file).split(path.sep).join('/');
-      const html = fs.readFileSync(file, 'utf8');
-      const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || '';
-      const scripts = (html.match(/<script\b(?=[^>]*adsbygoogle[.]js)[^>]*>[\s\S]*?<\/script>/gi) || []).length;
-      const metas = (html.match(/<meta\b(?=[^>]*name=["']google-adsense-account["'])[^>]*>/gi) || []).length;
-      if (excluded.has(relative)) {
-        if (scripts || metas) errors.push(relative + ': verification tag must be absent on this non-content route');
-      } else if (scripts !== 1 || metas !== 1 || !head.includes('adsbygoogle.js') || !head.includes('google-adsense-account')) {
-        errors.push(relative + ': expected exactly one AdSense loader and publisher meta tag inside <head>');
-      }
-    }
-  }
-}
-walk('.');
-if (errors.length) {
-  console.error('AdSense head verification check failed:');
-  for (const error of errors) console.error(' - ' + error);
-  process.exit(1);
-}
-console.log('AdSense verification check passed: one loader and one publisher meta tag in every indexable public page head.');
-NODE
-
-if ! grep -q 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js' guides/index.html; then
-  echo "ERROR: AdSense verification code is missing from the substantive guides page."
-  exit 1
-fi
 
 if ! grep -q 'id="google-advertising-disclosure"' privacy-policy/index.html; then
   echo "ERROR: Privacy policy is missing the Google advertising disclosure."
@@ -372,9 +294,8 @@ function walk(dir) {
     if (entry.isDirectory()) walk(file);
     else if (entry.isFile() && file.endsWith('.html')) {
       const oldHtml = fs.readFileSync(file, 'utf8');
-      const withConsent = /cookie-consent\.js/i.test(oldHtml)
-        ? oldHtml
-        : oldHtml.replace(/<\/body\s*>/i, '<script src="/cookie-consent.js" defer></script>\n</body>');
+      const withoutConsent = oldHtml.replace(/<script\\b[^>]*src=["'][^"']*cookie-consent\\.js[^"']*["'][^>]*>\\s*<\\/script>/gi, '');
+      const withConsent = withoutConsent.replace(/<\\/head\\s*>/i, '<script src="/cookie-consent.js" defer></script>\\n</head>');
       const newHtml = cleanTextNodes(withConsent);
       if (newHtml !== oldHtml) {
         fs.writeFileSync(file, newHtml);
