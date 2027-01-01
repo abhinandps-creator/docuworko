@@ -283,6 +283,25 @@ if grep -Fq '<head>\\n' index.html; then
   echo 'ERROR: index.html contains a literal escaped newline immediately after <head>.'
   exit 1
 fi
+# Remove stale consent-manager references from extracted pages before link validation.
+node <<'NODE'
+const fs = require('fs');
+const path = require('path');
+const skip = new Set(['.git', 'node_modules', 'zeroupload']);
+function walk(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (skip.has(entry.name)) continue;
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(file);
+    else if (entry.isFile() && file.endsWith('.html')) {
+      const html = fs.readFileSync(file, 'utf8');
+      const cleaned = html.replace(/<script\b[^>]*src=["'][^"']*cookie-consent\.js[^"']*["'][^>]*>\s*<\/script>/gi, '');
+      if (cleaned !== html) fs.writeFileSync(file, cleaned);
+    }
+  }
+}
+walk('.');
+NODE
 node scripts/check-links.cjs
 node scripts/validate-seo.cjs
 if grep -R -n -E 'https?://docuworko[.]com' --include='*.html' --exclude-dir=.git .; then
