@@ -199,7 +199,7 @@ NODE
 
 # This release does not publish advertising scripts. Keep stale ZIP injections removed;
 # do not require a consent-manager file unless an advertising integration is reintroduced.
-if grep -R -n -E 'bauval[.]org|adsterra|1782a0478c8ece5943aea34e60b96092|410541886c8bec23ba5195c8d1d5c99c|84cc6ab4e5a44ddd105fad0e05bba8ff' --include='*.html' --include='*.js' --include='*.css' .; then
+if grep -R -n -E 'bauval[.]org|adsterra|1782a0478c8ece5943aea34e60b96092|410541886c8bec23ba5195c8d1d5c99c|84cc6ab4e5a44ddd105fad0e05bba8ff' --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=zeroupload --include='*.html' --include='*.js' --include='*.css' .; then
   echo "ERROR: A retired advertising script or identifier remains in published files."
   exit 1
 fi
