@@ -315,7 +315,7 @@ function walk(dir) {
     if (entry.isDirectory()) walk(file);
     else if (entry.isFile() && file.endsWith('.html')) {
       const oldHtml = fs.readFileSync(file, 'utf8');
-      const withoutConsent = oldHtml.replace(/<script\\b[^>]*src=["'][^"']*cookie-consent\\.js[^"']*["'][^>]*>\\s*<\\/script>/gi, '');
+      const withoutConsent = oldHtml.replace(/<script\b[^>]*src=["'][^"']*cookie-consent\.js[^"']*["'][^>]*>\s*<\/script>/gi, '');
       const newHtml = cleanTextNodes(withoutConsent);
       if (newHtml !== oldHtml) {
         fs.writeFileSync(file, newHtml);
