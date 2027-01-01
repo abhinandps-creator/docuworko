@@ -258,10 +258,11 @@ const fs = require('fs');
 const file = 'privacy-policy/index.html';
 let html = fs.readFileSync(file, 'utf8');
 if (!html.includes('id="google-advertising-disclosure"')) {
-  const updated = html.replace(/<h2(?![^>]*\\bid=)([^>]*)>([^<]*Advertising[^<]*)<\\/h2>/i,
-    '<h2 id="google-advertising-disclosure"$1>$2</h2>');
-  if (updated === html) throw new Error('Privacy page has no advertising disclosure heading to anchor.');
-  fs.writeFileSync(file, updated);
+  const heading = '<h2>7. Advertising, cookies and Google services</h2>';
+  const replacement = '<h2 id="google-advertising-disclosure">7. Advertising, cookies and Google services</h2>';
+  if (!html.includes(heading)) throw new Error('Privacy page has no advertising disclosure heading to anchor.');
+  html = html.replace(heading, replacement);
+  fs.writeFileSync(file, html);
 }
 NODE
 if ! grep -q 'id="google-advertising-disclosure"' privacy-policy/index.html; then
