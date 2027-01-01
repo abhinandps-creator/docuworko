@@ -251,6 +251,19 @@ for file in "${required_root_files[@]}"; do
 done
 
 
+# Preserve the advertising disclosure anchor on the extracted privacy-policy page.
+# The source archive may contain the disclosure heading without its required fragment ID.
+node <<'NODE'
+const fs = require('fs');
+const file = 'privacy-policy/index.html';
+let html = fs.readFileSync(file, 'utf8');
+if (!html.includes('id="google-advertising-disclosure"')) {
+  const updated = html.replace(/<h2(?![^>]*\\bid=)([^>]*)>([^<]*Advertising[^<]*)<\\/h2>/i,
+    '<h2 id="google-advertising-disclosure"$1>$2</h2>');
+  if (updated === html) throw new Error('Privacy page has no advertising disclosure heading to anchor.');
+  fs.writeFileSync(file, updated);
+}
+NODE
 if ! grep -q 'id="google-advertising-disclosure"' privacy-policy/index.html; then
   echo "ERROR: Privacy policy is missing the Google advertising disclosure."
   exit 1
