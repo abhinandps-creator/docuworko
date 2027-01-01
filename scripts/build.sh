@@ -260,8 +260,14 @@ let html = fs.readFileSync(file, 'utf8');
 if (!html.includes('id="google-advertising-disclosure"')) {
   const heading = '<h2>7. Advertising, cookies and Google services</h2>';
   const replacement = '<h2 id="google-advertising-disclosure">7. Advertising, cookies and Google services</h2>';
-  if (!html.includes(heading)) throw new Error('Privacy page has no advertising disclosure heading to anchor.');
-  html = html.replace(heading, replacement);
+  if (html.includes(heading)) {
+    html = html.replace(heading, replacement);
+  } else {
+    const disclosure = '<section class="card"><h2 id="google-advertising-disclosure">Advertising, cookies and Google services</h2><p>DocuWorko uses Google AdSense publisher verification code and may display advertisements if advertising is enabled. Google and its advertising partners may use cookies, web beacons, IP addresses and similar identifiers to serve, measure or personalize ads. Review <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">how Google uses data on partner sites</a> and manage ad personalization through <a href="https://adssettings.google.com/" rel="noopener noreferrer">Google Ads Settings</a>. Where required by law or platform policy, consent must be collected through an appropriate Google-certified consent management platform before relevant advertising technologies run. Browser cookie controls can also limit cookies.</p></section>';
+    const close = html.lastIndexOf('</main>');
+    if (close < 0) throw new Error('Privacy page has no main element for advertising disclosure.');
+    html = html.slice(0, close) + disclosure + html.slice(close);
+  }
   fs.writeFileSync(file, html);
 }
 NODE
